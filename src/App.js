@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import CrudPage from './pages/CrudPage';
+import TestRedux from './components/TestRedux';
 import { CourseProvider } from './contexts/CourseContext';
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/crud" element={<CrudPage />} />
+            <Route path="/test-redux" element={<TestRedux />} />
           </Routes>
         </main>
         <Footer />

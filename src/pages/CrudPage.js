@@ -1,8 +1,14 @@
-import React, { useState } from 'react';
-import { useUsers } from '../hooks/useUsers';
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { fetchCourses, createCourse, editCourse, removeCourse } from '../store/redux/courseReducer';
 
 const CrudPage = () => {
-  const { users, loading, error, addUser, updateUser, deleteUser } = useUsers();
+  const dispatch = useDispatch();
+  const { courses, loading, error } = useSelector(state => state.courses);
+  
+  useEffect(() => {
+    dispatch(fetchCourses());
+  }, [dispatch]);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -31,10 +37,10 @@ const CrudPage = () => {
     
     try {
       if (editingId) {
-        await updateUser(editingId, formData);
+        await dispatch(editCourse(editingId, formData));
         setEditingId(null);
       } else {
-        await addUser(formData);
+        await dispatch(createCourse(formData));
       }
       
       setFormData({ 
@@ -71,7 +77,7 @@ const CrudPage = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Apakah Anda yakin ingin menghapus kursus ini?')) {
       try {
-        await deleteUser(id);
+        await dispatch(removeCourse(id));
       } catch (err) {
         console.error('Error deleting course:', err);
       }
@@ -93,7 +99,9 @@ const CrudPage = () => {
     setIsFormVisible(false);
   };
 
-  if (loading && users.length === 0) {
+  const buttonText = loading ? 'Menyimpan...' : (editingId ? 'Update' : 'Simpan');
+
+  if (loading && courses.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">
@@ -263,7 +271,7 @@ const CrudPage = () => {
                 disabled={loading}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition duration-200 disabled:opacity-50"
               >
-                {loading ? 'Menyimpan...' : (editingId ? 'Update' : 'Simpan')}
+                {buttonText}
               </button>
               <button
                 type="button"
@@ -304,14 +312,14 @@ const CrudPage = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {users.length === 0 ? (
+              {courses.length === 0 ? (
                 <tr>
                   <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
                     Tidak ada data kursus
                   </td>
                 </tr>
               ) : (
-                users.map((course) => (
+                courses.map((course) => (
                   <tr key={course.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {course.id}
@@ -332,8 +340,8 @@ const CrudPage = () => {
                       <div className="flex items-center">
                         <span className="mr-2">{course.rating}</span>
                         <div className="flex text-yellow-400">
-                          {[...Array(5)].map((_, i) => (
-                            <svg key={i} className={`w-4 h-4 ${i < Math.floor(course.rating) ? 'fill-current' : 'fill-gray-300'}`} viewBox="0 0 20 20">
+                          {[...new Array(5)].map((_, i) => (
+                            <svg key={`star-${course.id}-${i}`} className={`w-4 h-4 ${i < Math.floor(course.rating) ? 'fill-current' : 'fill-gray-300'}`} viewBox="0 0 20 20">
                               <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
                             </svg>
                           ))}
@@ -369,12 +377,12 @@ const CrudPage = () => {
       <div className="mt-8 bg-blue-50 rounded-lg p-6">
         <h3 className="text-lg font-semibold mb-2">Statistik Data</h3>
         <p className="text-gray-700">
-          Total Kursus: <span className="font-bold">{users.length}</span>
+          Total Kursus: <span className="font-bold">{courses.length}</span>
         </p>
         <p className="text-gray-700">
           Rata-rata Rating: <span className="font-bold">
-            {users.length > 0 
-              ? (users.reduce((sum, c) => sum + parseFloat(c.rating), 0) / users.length).toFixed(1)
+            {courses.length > 0 
+              ? (courses.reduce((sum, c) => sum + Number.parseFloat(c.rating), 0) / courses.length).toFixed(1)
               : 0}
           </span> / 5.0
         </p>
